@@ -186,9 +186,7 @@ bool VpiStereo::init(const std::string & maps_path, const VpiStereoParams & para
   VCHK(vpiInitConvertImageFormatParams(&m.conv));
   VCHK(vpiInitStereoDisparityEstimatorParams(&m.sparams));
   m.sparams.windowSize = params.window_size;
-  m.sparams.confidenceType =
-    (params.confidence_type == 1) ? VPI_STEREO_CONFIDENCE_EXHAUSTIVE
-                                  : VPI_STEREO_CONFIDENCE_INFERENCE;
+  m.sparams.confidenceType = static_cast<VPIStereoDisparityConfidenceType>(params.confidence_type);
   m.sparams.numPasses = params.num_passes;
 
   VLOG(

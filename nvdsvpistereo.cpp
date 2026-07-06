@@ -52,7 +52,7 @@ enum {
 #define DEFAULT_MAX_DISPARITY 128
 #define DEFAULT_DOWNSCALE_FACTOR 2
 #define DEFAULT_DISP_SCALE 1
-#define DEFAULT_NUM_PASSES 1
+#define DEFAULT_NUM_PASSES 3
 #define DEFAULT_WINDOW_SIZE 5
 #define DEFAULT_CONFIDENCE_TYPE 0
 #define DEFAULT_SOURCE_ID 0
@@ -125,14 +125,15 @@ static void gst_nvdsvpistereo_class_init(GstNvDsVpiStereoClass * klass)
   g_object_class_install_property(
     gobject_class, PROP_MAX_DISPARITY,
     g_param_spec_uint(
-      "max-disparity", "Max disparity", "VPI OFA max disparity (128 or 256)", 1, 256,
-      DEFAULT_MAX_DISPARITY, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+      "max-disparity", "Max disparity",
+      "Maximum disparity range. OFA/OFA+PVA+VIC: must be 128 or 256. CUDA: 0-256 continuous. VPI default: 64",
+      1, 256, DEFAULT_MAX_DISPARITY, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_DOWNSCALE_FACTOR,
     g_param_spec_uint(
       "downscale-factor", "Downscale factor",
-      "VPI stereo downscale factor (1=full res, 2=half, 4=quarter)", 1, 4,
-      DEFAULT_DOWNSCALE_FACTOR, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+      "Disparity output resolution divisor: 1, 2, 4, or 8. OFA+PVA+VIC and OFA backends only; CUDA supports 1 only. VPI default: 1",
+      1, 8, DEFAULT_DOWNSCALE_FACTOR, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_DISP_SCALE,
     g_param_spec_uint(
@@ -143,19 +144,19 @@ static void gst_nvdsvpistereo_class_init(GstNvDsVpiStereoClass * klass)
     gobject_class, PROP_NUM_PASSES,
     g_param_spec_uint(
       "num-passes", "Num passes",
-      "VPI stereo number of passes (1 or 2)", 1, 2,
-      DEFAULT_NUM_PASSES, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+      "Number of stereo estimation passes: 1, 2, or 3. Higher = better quality, higher cost. VPI default: 3",
+      1, 3, DEFAULT_NUM_PASSES, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_WINDOW_SIZE,
     g_param_spec_uint(
       "window-size", "Window size",
-      "VPI stereo SAD window size (odd, 3-19)", 3, 19,
-      DEFAULT_WINDOW_SIZE, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
+      "Matching window size. OFA+PVA+VIC backend: valid values are 1, 3, 5, or 7. Ignored on CUDA (uses 9x7) and OFA backends. VPI default: 5",
+      1, 7, DEFAULT_WINDOW_SIZE, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_CONFIDENCE_TYPE,
     g_param_spec_uint(
       "confidence-type", "Confidence type",
-      "0 = INFERENCE (default), 1 = EXHAUSTIVE", 0, 1,
+      "0 = ABSOLUTE (VPI default), 1 = RELATIVE, 2 = INFERENCE (OFA+PVA+VIC only, CNN-based)", 0, 2,
       DEFAULT_CONFIDENCE_TYPE, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_SOURCE_ID,

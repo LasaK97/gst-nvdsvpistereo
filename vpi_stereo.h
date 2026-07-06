@@ -17,12 +17,12 @@ struct NvBufSurface;
 /* Runtime parameters for VpiStereo::init().  All fields have defaults that
  * match the element's property defaults; override as needed before calling init(). */
 struct VpiStereoParams {
-  int max_disparity    = 128; /* OFA maximum disparity range: 128 or 256 pixels */
-  int downscale_factor = 2;   /* OFA output resolution divisor (1=full, 2=half, 4=quarter) */
-  int disp_scale       = 1;   /* integer multiplier applied when upscaling disparity to full res */
-  int num_passes       = 1;   /* number of VPI stereo estimation passes (1 or 2) */
-  int window_size      = 5;   /* SAD matching window size in pixels (odd, 3-19) */
-  int confidence_type  = 0;   /* 0 = VPI_STEREO_CONFIDENCE_INFERENCE (fast), 1 = EXHAUSTIVE */
+  int max_disparity    = 128; /* OFA backend: must be 128 or 256; CUDA backend: 0-256 continuous; VPI default: 64 */
+  int downscale_factor = 2;   /* output resolution divisor: 1, 2, 4, or 8; OFA+PVA+VIC and OFA only; CUDA supports 1 only; VPI default: 1 */
+  int disp_scale       = 1;   /* integer multiplier applied when upscaling disparity to full resolution */
+  int num_passes       = 3;   /* stereo estimation passes: 1, 2, or 3; VPI default: 3 */
+  int window_size      = 5;   /* OFA+PVA+VIC backend only: valid values are 1, 3, 5, or 7; VPI default: 5 */
+  int confidence_type  = 0;   /* 0=VPI_STEREO_CONFIDENCE_ABSOLUTE (VPI default), 1=RELATIVE, 2=INFERENCE (OFA+PVA+VIC only) */
 };
 
 /* Rectify + stereo-disparity pipeline on a live NV12 side-by-side NvBufSurface.
