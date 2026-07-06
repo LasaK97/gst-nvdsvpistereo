@@ -1,0 +1,10 @@
+# Build artifacts
+*.o
+*.so
+
+# Compiled test binaries
+test_sbs_split
+test_vpi_element_tape
+
+# vscode
+.vscode/*
