@@ -156,7 +156,7 @@ static void gst_nvdsvpistereo_class_init(GstNvDsVpiStereoClass * klass)
     gobject_class, PROP_CONFIDENCE_TYPE,
     g_param_spec_uint(
       "confidence-type", "Confidence type",
-      "0 = ABSOLUTE (VPI default), 1 = RELATIVE, 2 = INFERENCE (OFA+PVA+VIC only, CNN-based)", 0, 2,
+      "0 = ABSOLUTE (default, portable), 1 = RELATIVE, 2 = INFERENCE (OFA+PVA+VIC only; on Jetson Orin offloads to PVA, fastest)", 0, 2,
       DEFAULT_CONFIDENCE_TYPE, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_SOURCE_ID,
