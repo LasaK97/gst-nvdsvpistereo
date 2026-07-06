@@ -20,7 +20,7 @@ struct VpiStereoParams {
   int max_disparity    = 128; /* OFA backend: must be 128 or 256; CUDA backend: 0-256 continuous; VPI default: 64 */
   int downscale_factor = 2;   /* output resolution divisor: 1, 2, 4, or 8; OFA+PVA+VIC and OFA only; CUDA supports 1 only; VPI default: 1 */
   int disp_scale       = 1;   /* integer multiplier applied when upscaling disparity to full resolution */
-  int num_passes       = 3;   /* stereo estimation passes: 1, 2, or 3; VPI default: 3 */
+  int num_passes       = 1;   /* stereo estimation passes: 1, 2, or 3; 1=fast/real-time, 3=quality (VPI default) */
   int window_size      = 5;   /* OFA+PVA+VIC backend only: valid values are 1, 3, 5, or 7; VPI default: 5 */
   int confidence_type  = 0;   /* 0=VPI_STEREO_CONFIDENCE_ABSOLUTE (VPI default), 1=RELATIVE, 2=INFERENCE (OFA+PVA+VIC only) */
 };

@@ -52,7 +52,7 @@ enum {
 #define DEFAULT_MAX_DISPARITY 128
 #define DEFAULT_DOWNSCALE_FACTOR 2
 #define DEFAULT_DISP_SCALE 1
-#define DEFAULT_NUM_PASSES 3
+#define DEFAULT_NUM_PASSES 1
 #define DEFAULT_WINDOW_SIZE 5
 #define DEFAULT_CONFIDENCE_TYPE 0
 #define DEFAULT_SOURCE_ID 0
@@ -144,7 +144,7 @@ static void gst_nvdsvpistereo_class_init(GstNvDsVpiStereoClass * klass)
     gobject_class, PROP_NUM_PASSES,
     g_param_spec_uint(
       "num-passes", "Num passes",
-      "Number of stereo estimation passes: 1, 2, or 3. Higher = better quality, higher cost. VPI default: 3",
+      "Stereo estimation passes: 1, 2, or 3. 1=real-time (~27fps SVGA), 3=quality (VPI default, ~14fps SVGA)",
       1, 3, DEFAULT_NUM_PASSES, (GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS)));
   g_object_class_install_property(
     gobject_class, PROP_WINDOW_SIZE,
