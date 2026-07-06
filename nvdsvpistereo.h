@@ -25,7 +25,7 @@
 #define LICENSE "Apache-2.0"
 #define DESCRIPTION "VPI stereo-depth element: SBS in, left frame plus depth meta out"
 #define BINARY_PACKAGE "NVIDIA VPI stereo disparity DeepStream element"
-#define URL "https://github.com/gst-nvdsvpistereo" /* TODO: update to actual repo URL */
+#define URL "https://github.com/LasaK97/gst-nvdsvpistereo"
 
 G_BEGIN_DECLS
 
