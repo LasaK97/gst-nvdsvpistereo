@@ -22,8 +22,8 @@ Output binary format (little-endian):
   float32[width*height]  right_map_y
 
 Usage:
-  python3 gen_maps.py --calib SN41911351.conf --resolution SVGA --output front_maps.bin
-  python3 gen_maps.py --calib SN41911351.conf --width 960 --height 600 --output front_maps.bin
+  python3 gen_maps.py --calib SNXXXXXXX.conf --resolution SVGA --output front_maps.bin
+  python3 gen_maps.py --calib SNXXXXXXX.conf --width 960 --height 600 --output front_maps.bin
 
 Requirements: numpy, opencv-python (cv2)
 """

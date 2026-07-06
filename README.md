@@ -132,7 +132,7 @@ gst-inspect-1.0 nvdsvpistereo
 Create one small `.conf` file per camera containing the rectification maps path and calibration values:
 
 ```ini
-# Camera: front (serial 41911351), SVGA
+# Camera: front (serial XXXXXXX), SVGA
 maps_path:  /etc/cameras/front_maps.bin
 focal_x:    368.5375
 center_x:   486.0200
@@ -144,7 +144,7 @@ Then reference it from the pipeline:
 
 ```bash
 gst-launch-1.0 \
-  zedsrc camera-sn=41911351 camera-resolution=4 camera-fps=30 ! \
+  zedsrc camera-sn=XXXXXXX camera-resolution=4 camera-fps=30 ! \
   nvdsvpistereo conf-path=/etc/cameras/front.conf source-id=0 ! \
   nvstreammux name=mux batch-size=1 width=960 height=600 \
               batched-push-timeout=33333 ! \
@@ -157,7 +157,7 @@ All calibration parameters can also be set directly on the element. Direct prope
 
 ```bash
 gst-launch-1.0 \
-  zedsrc camera-sn=41911351 camera-resolution=4 camera-fps=30 ! \
+  zedsrc camera-sn=XXXXXXX camera-resolution=4 camera-fps=30 ! \
   nvdsvpistereo \
     maps-path=/path/to/front_maps.bin \
     focal-x=368.5375 \
@@ -218,10 +218,115 @@ nvdsvpistereo conf-path=front.conf confidence-type=2 source-id=0
 
 ## Element Properties
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Total-13%20Properties-blue?style=flat-square" alt="Properties">
-  <img src="https://img.shields.io/badge/Backend-3%20Options-orange?style=flat-square" alt="Backend Options">
-</p>
+```
+Factory Details:
+  Rank                     primary (256)
+  Long-name                NvDsVpiStereo
+  Klass                    Filter/Effect/Video
+  Description              VPI stereo disparity: stereo SBS in, left frame plus depth meta out
+  Author                   gst-nvdsvpistereo contributors
+
+Plugin Details:
+  Name                     nvdsgst_vpistereo
+  Description              VPI stereo-depth element: SBS in, left frame plus depth meta out
+  Filename                 /home/path to plugin/libnvdsgst_vpistereo.so
+  Version                  0.1.0
+  License                  Apache-2.0
+  Source module            nvdsvpistereo
+  Binary package           NVIDIA VPI stereo disparity DeepStream element
+  Origin URL               https://github.com/LasaK97/gst-nvdsvpistereo
+
+GObject
+ +----GInitiallyUnowned
+       +----GstObject
+             +----GstElement
+                   +----GstBaseTransform
+                         +----GstNvDsVpiStereo
+
+Pad Templates:
+  SINK template: 'sink'
+    Availability: Always
+    Capabilities:
+      video/x-raw(memory:NVMM)
+                 format: NV12
+                  width: [ 1, 2147483647 ]
+                 height: [ 1, 2147483647 ]
+              framerate: [ 0/1, 2147483647/1 ]
+
+  SRC template: 'src'
+    Availability: Always
+    Capabilities:
+      video/x-raw(memory:NVMM)
+                 format: NV12
+                  width: [ 1, 2147483647 ]
+                 height: [ 1, 2147483647 ]
+              framerate: [ 0/1, 2147483647/1 ]
+
+Element has no clocking capabilities.
+Element has no URI handling capabilities.
+
+Pads:
+  SINK: 'sink'
+    Pad Template: 'sink'
+  SRC: 'src'
+    Pad Template: 'src'
+
+Element Properties:
+  baseline            : Stereo baseline in metres
+                        flags: readable, writable
+                        Double. Range:               0 -              10 Default:  0
+  center-x            : Rectified principal point cx
+                        flags: readable, writable
+                        Double. Range:               0 -          100000 Default:  0
+  center-y            : Rectified principal point cy
+                        flags: readable, writable
+                        Double. Range:               0 -          100000 Default:  0
+  conf-path           : Path to a per-camera YAML conf file supplying maps_path, focal_x, center_x, center_y, baseline_m.  Properties set directly on the element take priority.
+                        flags: readable, writable
+                        String. Default: null
+  confidence-type     : 0 = ABSOLUTE (default, portable), 1 = RELATIVE, 2 = INFERENCE (OFA+PVA+VIC only; on Jetson Orin offloads to PVA, fastest)
+                        flags: readable, writable
+                        Unsigned Integer. Range: 0 - 2 Default: 0
+  disp-scale          : Multiplier applied when upscaling disparity to full resolution
+                        flags: readable, writable
+                        Unsigned Integer. Range: 1 - 16 Default: 1
+  downscale-factor    : Disparity output resolution divisor: 1, 2, 4, or 8. OFA+PVA+VIC and OFA backends only; CUDA supports 1 only. VPI default: 1
+                        flags: readable, writable
+                        Unsigned Integer. Range: 1 - 8 Default: 2
+  focal-x             : Rectified focal length fx in pixels
+                        flags: readable, writable
+                        Double. Range:               0 -          100000 Default:  0
+  gpu-id              : GPU device id to use
+                        flags: readable, writable
+                        Unsigned Integer. Range: 0 - 4294967295 Default: 0
+  maps-path           : Path to the rectification maps file (W,H then mapLx,mapLy,mapRx,mapRyfloat32)
+                        flags: readable, writable
+                        String. Default: null
+  max-disparity       : Maximum disparity range. OFA/OFA+PVA+VIC: must be 128 or 256. CUDA: 0-256 continuous. VPI default: 64
+                        flags: readable, writable
+                        Unsigned Integer. Range: 1 - 256 Default: 128
+  name                : The name of the object
+                        flags: readable, writable, 0x2000
+                        String. Default: "nvdsvpistereo0"
+  num-passes          : Stereo estimation passes: 1, 2, or 3. 1=real-time (~27fps SVGA), 3=quality (VPI default, ~14fps SVGA)
+                        flags: readable, writable
+                        Unsigned Integer. Range: 1 - 3 Default: 1
+  parent              : The parent of the object
+                        flags: readable, writable, 0x2000
+                        Object of type "GstObject"
+  qos                 : Handle Quality-of-Service events
+                        flags: readable, writable
+                        Boolean. Default: false
+  source-id           : Camera source id (must match the nvstreammux pad index)
+                        flags: readable, writable
+                        Unsigned Integer. Range: 0 - 4294967295 Default: 0
+  unique-id           : Unique id for the element, used to tag metadata downstream
+                        flags: readable, writable
+                        Unsigned Integer. Range: 0 - 4294967295 Default: 15
+  window-size         : Matching window size. OFA+PVA+VIC backend: valid values are 1, 3, 5, or 7. Ignored on CUDA (uses 9x7) and OFA backends. VPI default: 5
+                        flags: readable, writable
+                        Unsigned Integer. Range: 1 - 7 Default: 5
+```
 
 ### Properties Reference
 
@@ -310,7 +415,7 @@ Paste these values into your camera .conf file:
 Each camera uses a flat `key: value` text file. Lines starting with `#` are comments. Whitespace around the colon and value is ignored.
 
 ```ini
-# Camera: front (serial 41911351), SVGA
+# Camera: front (serial 4XXXXXXX), SVGA
 maps_path:  /etc/cameras/front_maps.bin
 focal_x:    368.5375
 center_x:   486.0200
@@ -418,7 +523,7 @@ This element builds on the following NVIDIA technologies:
 <p align="center">
 
   <img src="https://img.shields.io/badge/Author-Lasantha%20Kulasooriya-blue?style=for-the-badge" alt="Author">
-  
+
   [![GitHub](https://img.shields.io/badge/GitHub-LasaK97-181717?style=for-the-badge&logo=github)](https://github.com/LasaK97)
   [![LinkedIn](https://img.shields.io/badge/LinkedIn-Lasantha%20Kulasooriya-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/lasantha-kulasooriya/)
 
